@@ -1,0 +1,46 @@
+name: Deploy Valofab Classic
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Verify and extract the original application release
+        run: python3 scripts/verify-release.py --extract
+      - uses: actions/configure-pages@v5
+      - name: Package every verified file, including Vite metadata
+        run: tar --dereference --hard-dereference --directory dist -cf "$RUNNER_TEMP/artifact.tar" .
+      # Same uploader pinned by upload-pages-artifact@v4, without its dotfile exclusion.
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/artifact.tar
+          retention-days: 1
+          if-no-files-found: error
+      - name: Publish Classic
+        id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Verify the public application and native kernels
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: python3 scripts/verify-release.py --url "$PAGE_URL"

@@ -1,0 +1,9 @@
+{
+  "application": "Valofab Classic",
+  "archive": "classic-dist.zip",
+  "sha256": "38a862872e1aa80b959ce15a231f31181dc7f5e4ea2b5a0b5b0c21b64d7d3899",
+  "sourceRevision": "9e3c74085817d3db7f39ca7f6e58b936cfe630d8",
+  "files": 50,
+  "uncompressedBytes": 49940708,
+  "archiveBytes": 14518532
+}
